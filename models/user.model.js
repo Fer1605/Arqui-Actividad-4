@@ -10,17 +10,23 @@ const userSchema = new mongoose.Schema({
   },
   password: { type: String, required: [true, 'Password is required'] },
   bio: { type: String, default: '' },
+  avatar: { type: String, default: '' }, // guardaremos la URL pública (/uploads/...)
   active: { type: Boolean, default: false }
 }, {
   timestamps: true,
   toJSON: {
+    virtuals: true,
     transform(doc, ret) {
-      delete ret.password; // nunca devolver la contraseña
+      delete ret.password;
       ret.id = ret._id.toString();
       delete ret._id;
       delete ret.__v;
     }
   }
+});
+
+userSchema.virtual('id').get(function() {
+  return this._id.toString();
 });
 
 module.exports = mongoose.model('User', userSchema);

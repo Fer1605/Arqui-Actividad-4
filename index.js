@@ -1,5 +1,7 @@
-require('dotenv').config();
 const express = require('express');
+const path = require('path');
+const fs = require('fs');
+require('dotenv').config();
 const connectDB = require('./config/db.config');
 const postsRouter = require('./routes/posts.routes');
 const usersRouter = require('./routes/users.routes');
@@ -7,6 +9,15 @@ const authRouter = require('./routes/auth.routes');
 
 const app = express();
 app.use(express.json());
+
+// crear carpeta uploads si no existe
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir);
+}
+
+// servir archivos estáticos desde /uploads
+app.use('/uploads', express.static(uploadsDir));
 
 // rutas
 app.use('/api/posts', postsRouter);

@@ -13,6 +13,9 @@ exports.login = async (req, res, next) => {
     const user = await User.findOne({ email });
     if (!user) return res.status(401).json({ error: 'Invalid credentials' });
 
+    // nuevo check: usuario activo
+    if (!user.active) return res.status(401).json({ error: 'Account not activated' });
+
     const ok = await bcrypt.compare(password, user.password);
     if (!ok) return res.status(401).json({ error: 'Invalid credentials' });
 
